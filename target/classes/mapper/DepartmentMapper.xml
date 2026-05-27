@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.edu.dao.DepartmentDao">
+
+    <resultMap id="deptMap" type="Department">
+        <id property="id" column="id"/>
+        <result property="deptNo" column="dept_no"/>
+        <result property="name" column="name"/>
+        <result property="description" column="description"/>
+        <result property="status" column="status"/>
+    </resultMap>
+
+    <select id="findById" resultMap="deptMap">
+        SELECT * FROM t_department WHERE id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="deptMap">
+        SELECT * FROM t_department
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+        </where>
+        ORDER BY dept_no
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_department(dept_no, name, description, status)
+        VALUES(#{deptNo}, #{name}, #{description}, #{status})
+    </insert>
+
+    <update id="update">
+        UPDATE t_department
+        <set>
+            <if test="deptNo != null">dept_no = #{deptNo},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM t_department WHERE id = #{id}
+    </delete>
+
+</mapper>

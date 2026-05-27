@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.edu.dao.TeacherDao">
+
+    <resultMap id="teacherMap" type="Teacher">
+        <id property="id" column="id"/>
+        <result property="teacherNo" column="teacher_no"/>
+        <result property="name" column="name"/>
+        <result property="gender" column="gender"/>
+        <result property="title" column="title"/>
+        <result property="phone" column="phone"/>
+        <result property="email" column="email"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="deptName" column="dept_name"/>
+        <result property="status" column="status"/>
+    </resultMap>
+
+    <select id="findById" resultMap="teacherMap">
+        SELECT t.*, d.name AS dept_name
+        FROM t_teacher t
+        LEFT JOIN t_department d ON t.dept_id = d.id
+        WHERE t.id = #{id}
+    </select>
+
+    <select id="findByTeacherNo" resultMap="teacherMap">
+        SELECT t.*, d.name AS dept_name
+        FROM t_teacher t
+        LEFT JOIN t_department d ON t.dept_id = d.id
+        WHERE t.teacher_no = #{teacherNo}
+    </select>
+
+    <select id="findByName" resultMap="teacherMap">
+        SELECT t.*, d.name AS dept_name
+        FROM t_teacher t
+        LEFT JOIN t_department d ON t.dept_id = d.id
+        WHERE t.name = #{name}
+    </select>
+
+    <select id="findAll" resultMap="teacherMap">
+        SELECT t.*, d.name AS dept_name
+        FROM t_teacher t
+        LEFT JOIN t_department d ON t.dept_id = d.id
+        <where>
+            <if test="teacherNo != null and teacherNo != ''">
+                AND t.teacher_no LIKE CONCAT('%', #{teacherNo}, '%')
+            </if>
+            <if test="name != null and name != ''">
+                AND t.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="deptId != null">
+                AND t.dept_id = #{deptId}
+            </if>
+        </where>
+        ORDER BY t.teacher_no
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_teacher(teacher_no, name, gender, title, phone, email, dept_id, status)
+        VALUES(#{teacherNo}, #{name}, #{gender}, #{title}, #{phone}, #{email}, #{deptId}, #{status})
+    </insert>
+
+    <update id="update">
+        UPDATE t_teacher
+        <set>
+            <if test="teacherNo != null">teacher_no = #{teacherNo},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="title != null">title = #{title},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM t_teacher WHERE id = #{id}
+    </delete>
+
+</mapper>

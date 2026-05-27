@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.edu.dao.StudentCourseDao">
+
+    <resultMap id="scMap" type="StudentCourse">
+        <id property="id" column="id"/>
+        <result property="studentId" column="student_id"/>
+        <result property="studentNo" column="student_no"/>
+        <result property="studentName" column="student_name"/>
+        <result property="courseId" column="course_id"/>
+        <result property="courseNo" column="course_no"/>
+        <result property="courseName" column="course_name"/>
+        <result property="score" column="score"/>
+        <result property="credit" column="credit"/>
+        <result property="teacherName" column="teacher_name"/>
+        <result property="semester" column="semester"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="findById" resultMap="scMap">
+        SELECT * FROM t_student_course WHERE id = #{id}
+    </select>
+
+    <select id="findByStudentId" resultMap="scMap">
+        SELECT sc.*, s.student_no AS student_no, s.name AS student_name,
+               c.course_no AS course_no, c.name AS course_name,
+               c.credit AS credit, t.name AS teacher_name
+        FROM t_student_course sc
+        LEFT JOIN t_student s ON sc.student_id = s.id
+        LEFT JOIN t_course c ON sc.course_id = c.id
+        LEFT JOIN t_teacher t ON c.teacher_id = t.id
+        WHERE sc.student_id = #{studentId}
+        ORDER BY sc.id
+    </select>
+
+    <select id="findByCourseId" resultMap="scMap">
+        SELECT sc.*, s.student_no AS student_no, s.name AS student_name,
+               c.course_no AS course_no, c.name AS course_name,
+               c.credit AS credit, t.name AS teacher_name
+        FROM t_student_course sc
+        LEFT JOIN t_student s ON sc.student_id = s.id
+        LEFT JOIN t_course c ON sc.course_id = c.id
+        LEFT JOIN t_teacher t ON c.teacher_id = t.id
+        WHERE sc.course_id = #{courseId}
+        ORDER BY s.student_no
+    </select>
+
+    <select id="findAll" resultMap="scMap">
+        SELECT sc.*, s.student_no AS student_no, s.name AS student_name,
+               c.course_no AS course_no, c.name AS course_name,
+               c.credit AS credit, t.name AS teacher_name
+        FROM t_student_course sc
+        LEFT JOIN t_student s ON sc.student_id = s.id
+        LEFT JOIN t_course c ON sc.course_id = c.id
+        LEFT JOIN t_teacher t ON c.teacher_id = t.id
+        <where>
+            <if test="studentName != null and studentName != ''">
+                AND s.name LIKE CONCAT('%', #{studentName}, '%')
+            </if>
+            <if test="courseName != null and courseName != ''">
+                AND c.name LIKE CONCAT('%', #{courseName}, '%')
+            </if>
+            <if test="semester != null and semester != ''">
+                AND sc.semester = #{semester}
+            </if>
+        </where>
+        ORDER BY sc.id
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_student_course(student_id, course_id, semester, status, create_time)
+        VALUES(#{studentId}, #{courseId}, #{semester}, #{status}, NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE t_student_course
+        <set>
+            <if test="score != null">score = #{score},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM t_student_course WHERE id = #{id}
+    </delete>
+
+    <select id="countByCourseId" resultType="int">
+        SELECT COUNT(*) FROM t_student_course WHERE course_id = #{courseId}
+    </select>
+
+    <select id="findByTeacherId" resultMap="scMap">
+        SELECT sc.*, s.student_no AS student_no, s.name AS student_name,
+               c.course_no AS course_no, c.name AS course_name,
+               c.credit AS credit, t.name AS teacher_name
+        FROM t_student_course sc
+        LEFT JOIN t_student s ON sc.student_id = s.id
+        LEFT JOIN t_course c ON sc.course_id = c.id
+        LEFT JOIN t_teacher t ON c.teacher_id = t.id
+        WHERE c.teacher_id = #{teacherId}
+        ORDER BY s.student_no
+    </select>
+
+    <select id="findByStudentAndCourse" resultMap="scMap">
+        SELECT sc.*, s.student_no AS student_no, s.name AS student_name,
+               c.course_no AS course_no, c.name AS course_name,
+               c.credit AS credit, t.name AS teacher_name
+        FROM t_student_course sc
+        LEFT JOIN t_student s ON sc.student_id = s.id
+        LEFT JOIN t_course c ON sc.course_id = c.id
+        LEFT JOIN t_teacher t ON c.teacher_id = t.id
+        WHERE sc.student_id = #{param1} AND sc.course_id = #{param2}
+    </select>
+
+</mapper>
